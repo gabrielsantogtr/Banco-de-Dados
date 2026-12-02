@@ -92,29 +92,52 @@ INSERT INTO Pagamento (Id_pagamento, Id_pedido, Forma_pagamento, Valor_pago, Dat
 UPDATE Produto SET Estoque = Estoque - 1 WHERE Id_produto IN (1,2,3,4,5,6);
 COMMIT;
 
--- Conferência 1: quantidade de registros por tabela (mínimo de 5).
-SELECT 'Cliente' AS Tabela, COUNT(*) AS Registros FROM Cliente
-UNION ALL SELECT 'Categoria', COUNT(*) FROM Categoria
-UNION ALL SELECT 'Fornecedor', COUNT(*) FROM Fornecedor
-UNION ALL SELECT 'Produto', COUNT(*) FROM Produto
-UNION ALL SELECT 'Adicional', COUNT(*) FROM Adicional
-UNION ALL SELECT 'Pedido', COUNT(*) FROM Pedido
-UNION ALL SELECT 'Item_pedido', COUNT(*) FROM Item_pedido
-UNION ALL SELECT 'Item_adicional', COUNT(*) FROM Item_adicional
-UNION ALL SELECT 'Pagamento', COUNT(*) FROM Pagamento;
 
--- Conferência 2: compara o total do pedido com a soma de itens e adicionais.
-SELECT p.Id_pedido, p.Status_pedido, p.Valor_total,
-       COALESCE(prod.total_produtos,0) + COALESCE(ad.total_adicionais,0) AS Total_calculado
-FROM Pedido p
-LEFT JOIN (
- SELECT Id_pedido, SUM(Quantidade * Preco_unitario) AS total_produtos
- FROM Item_pedido GROUP BY Id_pedido
-) prod ON prod.Id_pedido = p.Id_pedido
-LEFT JOIN (
- SELECT ip.Id_pedido, SUM(ia.Quantidade * ia.Preco_unitario) AS total_adicionais
- FROM Item_adicional ia
- JOIN Item_pedido ip ON ip.Id_item = ia.Id_item
- GROUP BY ip.Id_pedido
-) ad ON ad.Id_pedido = p.Id_pedido
-ORDER BY p.Id_pedido;
+-- ETAPA 2 - Preparação do cenário de auditoria (dados fictícios).
+-- Rodar este bloco antes das investigações do script-dql.sql.
+-- Simula três cadastros de teste esquecidos e um novo produto ainda sem vendas.
+INSERT INTO Cliente (Nome, Telefone, Endereco, Data_nascimento)
+VALUES ('TESTE - Cliente', '00000000001', 'Cadastro de teste', NULL);
+
+INSERT INTO Produto (Nome, Descricao, Preco, Estoque, ID_categoria, Id_fornecedor)
+SELECT 'TESTE - Produto', 'Cadastro de teste', 0, 0, c.ID_categoria, f.Id_fornecedor
+FROM Categoria c CROSS JOIN Fornecedor f
+WHERE c.Nome = 'Açaís' AND f.Nome = 'Distribuidora Potiguar';
+
+INSERT INTO Adicional (Nome, Descricao, Preco, Disponivel)
+VALUES ('TESTE - Adicional', 'Cadastro de teste', 0, 0);
+
+INSERT INTO Produto (Nome, Descricao, Preco, Estoque, ID_categoria, Id_fornecedor)
+SELECT 'Açaí 700 ml', 'Novo tamanho do cardápio', 32.00, 15, c.ID_categoria, f.Id_fornecedor
+FROM Categoria c CROSS JOIN Fornecedor f
+WHERE c.Nome = 'Açaís' AND f.Nome = 'Distribuidora Potiguar';
+
+-- PARE AQUI: execute as investigações de UPDATE e DELETE no script-dql.sql.
+-- Os IDs abaixo foram obtidos em uma cópia local da massa de dados.
+-- Confirme os IDs e os valores anteriores no MySQL antes de executar os blocos abaixo.
+
+-- Cenário 6 — Auditoria e Atualização Cadastral/Operacional
+-- Reajuste de preços do cardápio; os preços históricos dos itens não mudam.
+UPDATE Produto SET Preco = 18.50 WHERE Id_produto = 1 AND Nome = 'Açaí 300 ml' AND Preco = 17.50;
+UPDATE Produto SET Preco = 25.00 WHERE Id_produto = 2 AND Nome = 'Açaí 500 ml' AND Preco = 24.00;
+UPDATE Produto SET Preco = 19.00 WHERE Id_produto = 3 AND Nome = 'Creme de Ninho 300 ml' AND Preco = 18.00;
+
+-- Correção simulada dos endereços informados pelos clientes.
+UPDATE Cliente SET Endereco = 'Rua Principal, 18, Baía Formosa' WHERE Id_cliente = 1 AND Nome = 'José Silva' AND Endereco = 'Rua Principal, 12, Baía Formosa';
+UPDATE Cliente SET Endereco = 'Rua das Flores, 50, Baía Formosa' WHERE Id_cliente = 2 AND Nome = 'Maria Oliveira' AND Endereco = 'Rua das Flores, 45, Baía Formosa';
+
+-- Registro das observações da auditoria simulada, sem alterar o status das vendas.
+UPDATE Pedido SET Observacao = 'Entrega confirmada na auditoria' WHERE Id_pedido = 3 AND Data_pedido = '2026-11-09 15:05:00' AND Observacao = 'Sem observação';
+UPDATE Pedido SET Observacao = 'Pagamento conferido na auditoria' WHERE Id_pedido = 4 AND Data_pedido = '2026-11-09 15:40:00' AND Observacao = 'Sem observação';
+UPDATE Pedido SET Observacao = 'Pedido antigo; confirmar situação com a loja' WHERE Id_pedido = 6 AND Data_pedido = '2026-11-09 17:20:00' AND Observacao = 'Sem observação';
+
+-- Cenário 7 — Expurgo de Registros Inválidos
+-- Apenas cadastros de teste sem dependências. As chaves estrangeiras continuam ativas.
+DELETE FROM Cliente WHERE Id_cliente = 6 AND Nome = 'TESTE - Cliente'
+AND NOT EXISTS (SELECT 1 FROM Pedido WHERE Id_cliente = 6);
+DELETE FROM Produto WHERE Id_produto = 7 AND Nome = 'TESTE - Produto'
+AND NOT EXISTS (SELECT 1 FROM Item_pedido WHERE Id_produto = 7);
+DELETE FROM Adicional WHERE ID_adicional = 6 AND Nome = 'TESTE - Adicional'
+AND NOT EXISTS (SELECT 1 FROM Item_adicional WHERE ID_adicional = 6);
+
+-- Execute os relatórios gerenciais no script-dql.sql após o saneamento.
