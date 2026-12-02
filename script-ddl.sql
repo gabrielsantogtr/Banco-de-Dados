@@ -81,3 +81,13 @@ CREATE TABLE Pagamento (
  CHECK (Forma_pagamento IN ('Pix','Dinheiro','Cartao')),
  CHECK (Status_pagamento IN ('Confirmado','Pendente','Estornado'))
 );
+
+-- ETAPA 1 - Evolução da estrutura
+-- O produto pode sair do cardápio sem perder o histórico das vendas.
+ALTER TABLE Produto ADD COLUMN Ativo BOOLEAN NOT NULL DEFAULT TRUE;
+
+-- Descrições maiores permitem informar ingredientes e detalhes do produto.
+ALTER TABLE Produto MODIFY COLUMN Descricao VARCHAR(400) NOT NULL;
+
+-- A equipe precisa registrar observações sobre o atendimento e a auditoria.
+ALTER TABLE Pedido ADD COLUMN Observacao VARCHAR(255) NOT NULL DEFAULT 'Sem observação';
