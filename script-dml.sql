@@ -1,6 +1,8 @@
+SET NAMES utf8mb4;
 -- Açaiteria do Vini, Baía Formosa/RN
--- Rodar o script-ddl.sql antes deste arquivo.
-USE acaiteria_adaptacao;
+-- 2. Após o DDL, execute até a pausa antes do cenário 6. Depois confira as consultas no DQL.
+-- 4. Se os resultados coincidirem, selecione de START TRANSACTION antes do cenário 6 até o último COMMIT.
+USE acaiteria_vini_etapa2;
 START TRANSACTION;
 
 -- Cenário 1: Organização da loja antes de começar a atender.
@@ -21,12 +23,12 @@ INSERT INTO Fornecedor (Id_fornecedor, Nome, Telefone, Cidade, Ativo) VALUES
 (5,'Doces da Vila','84990001005','Canguaretama',1);
 
 INSERT INTO Produto (Id_produto, Nome, Descricao, Preco, Estoque, ID_categoria, Id_fornecedor) VALUES
-(1,'Açaí 300 ml','Copo pequeno',17.50,40,1,1),
-(2,'Açaí 500 ml','Copo médio',24.00,35,1,1),
-(3,'Creme de Ninho 300 ml','Creme de leite em pó',18.00,25,2,3),
-(4,'Suco de acerola 300 ml','Suco natural',9.00,30,3,2),
-(5,'Combo da casa','Combo promocional',29.00,20,4,4),
-(6,'Sobremesa de morango','Sobremesa gelada',14.00,18,5,5);
+(1,'Açaí 300 ml','Copo pequeno',17.50,39,1,1),
+(2,'Açaí 500 ml','Copo médio',24.00,34,1,1),
+(3,'Creme de Ninho 300 ml','Creme de leite em pó',18.00,24,2,3),
+(4,'Suco de acerola 300 ml','Suco natural',9.00,29,3,2),
+(5,'Combo da casa','Combo promocional',29.00,19,4,4),
+(6,'Sobremesa de morango','Sobremesa gelada',14.00,17,5,5);
 
 INSERT INTO Adicional (ID_adicional, Nome, Descricao, Preco, Disponivel) VALUES
 (1,'Granola','Porção de granola',3.00,1),
@@ -88,8 +90,8 @@ INSERT INTO Pagamento (Id_pagamento, Id_pedido, Forma_pagamento, Valor_pago, Dat
 (4,4,'Pix',34.50,'2026-11-09 15:55:00','Confirmado'),
 (5,5,'Dinheiro',19.50,'2026-11-09 16:30:00','Confirmado');
 
--- Estoque baixado somente dos itens das vendas entregues.
-UPDATE Produto SET Estoque = Estoque - 1 WHERE Id_produto IN (1,2,3,4,5,6);
+-- O suco do pedido em preparo ainda não saiu do estoque.
+-- Os saldos dos INSERTs já descontam uma unidade de cada produto vendido nos cinco pedidos entregues.
 COMMIT;
 
 
@@ -113,9 +115,10 @@ FROM Categoria c CROSS JOIN Fornecedor f
 WHERE c.Nome = 'Açaís' AND f.Nome = 'Distribuidora Potiguar';
 
 -- PARE AQUI: execute as investigações de UPDATE e DELETE no script-dql.sql.
--- Os IDs abaixo foram obtidos em uma cópia local da massa de dados.
+-- Os IDs abaixo foram conferidos no MySQL com os dados deste exercício.
 -- Confirme os IDs e os valores anteriores no MySQL antes de executar os blocos abaixo.
 
+START TRANSACTION;
 -- Cenário 6 — Auditoria e Atualização Cadastral/Operacional
 -- Reajuste de preços do cardápio; os preços históricos dos itens não mudam.
 UPDATE Produto SET Preco = 18.50 WHERE Id_produto = 1 AND Nome = 'Açaí 300 ml' AND Preco = 17.50;
@@ -140,4 +143,5 @@ AND NOT EXISTS (SELECT 1 FROM Item_pedido WHERE Id_produto = 7);
 DELETE FROM Adicional WHERE ID_adicional = 6 AND Nome = 'TESTE - Adicional'
 AND NOT EXISTS (SELECT 1 FROM Item_adicional WHERE ID_adicional = 6);
 
+COMMIT;
 -- Execute os relatórios gerenciais no script-dql.sql após o saneamento.
