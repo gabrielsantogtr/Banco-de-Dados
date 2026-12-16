@@ -1,7 +1,8 @@
+SET NAMES utf8mb4;
 -- AÇAITERIA DO VINI | DDL 
-DROP DATABASE IF EXISTS acaiteria_adaptacao;
-CREATE DATABASE acaiteria_adaptacao CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE acaiteria_adaptacao;
+-- 1. Use um esquema novo. Se já existir, pare para preservar a base anterior.
+CREATE DATABASE acaiteria_vini_etapa2 CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE acaiteria_vini_etapa2;
 
 CREATE TABLE Cliente (
  Id_cliente INT AUTO_INCREMENT PRIMARY KEY,
