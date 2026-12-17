@@ -1,7 +1,5 @@
 SET NAMES utf8mb4;
 -- Açaiteria do Vini, Baía Formosa/RN
--- 2. Após o DDL, execute até a pausa antes do cenário 6. Depois confira as consultas no DQL.
--- 4. Se os resultados coincidirem, selecione de START TRANSACTION antes do cenário 6 até o último COMMIT.
 USE acaiteria_vini_etapa2;
 START TRANSACTION;
 
@@ -45,9 +43,7 @@ INSERT INTO Cliente (Id_cliente, Nome, Telefone, Endereco, Data_nascimento) VALU
 (4,'Pedro Almeida','84988881004','Rua da Praia, 21, Baía Formosa','1988-09-05'),
 (5,'Lucas Santos','84988881005','Rua Nova, 33, Baía Formosa','1999-12-18');
 
--- Cenário 3: Movimento do primeiro dia, 09/11/2026.
--- José comprou dois copos diferentes. Maria pediu açaí com banana e leite em pó.
--- Lucas fez outro pedido mais tarde, que ainda está em preparo.
+-- Cenário 3
 INSERT INTO Pedido (Id_pedido, Id_cliente, Data_pedido, Status_pedido, Valor_total, Canal) VALUES
 (1,1,'2026-11-09 14:10:00','Entregue',34.50,'WhatsApp'),
 (2,2,'2026-11-09 14:35:00','Entregue',29.50,'WhatsApp'),
@@ -67,7 +63,6 @@ INSERT INTO Item_pedido (Id_item, Id_pedido, Id_produto, Quantidade, Preco_unita
 (7,6,4,1,9.00);
 
 -- Cenário 4: Complementos escolhidos nos pedidos.
--- O suco não leva adicional. O pedido 6 também não tem adicional.
 INSERT INTO Item_adicional (Id_item_adicional, Id_item, ID_adicional, Quantidade, Preco_unitario) VALUES
 (1,1,1,1,3.00),
 (2,1,2,1,2.00),
@@ -95,8 +90,7 @@ INSERT INTO Pagamento (Id_pagamento, Id_pedido, Forma_pagamento, Valor_pago, Dat
 COMMIT;
 
 
--- ETAPA 2 - Preparação do cenário de auditoria (dados fictícios).
--- Rodar este bloco antes das investigações do script-dql.sql.
+-- ETAPA 2 
 -- Simula três cadastros de teste esquecidos e um novo produto ainda sem vendas.
 INSERT INTO Cliente (Nome, Telefone, Endereco, Data_nascimento)
 VALUES ('TESTE - Cliente', '00000000001', 'Cadastro de teste', NULL);
@@ -114,9 +108,6 @@ SELECT 'Açaí 700 ml', 'Novo tamanho do cardápio', 32.00, 15, c.ID_categoria, 
 FROM Categoria c CROSS JOIN Fornecedor f
 WHERE c.Nome = 'Açaís' AND f.Nome = 'Distribuidora Potiguar';
 
--- PARE AQUI: execute as investigações de UPDATE e DELETE no script-dql.sql.
--- Os IDs abaixo foram conferidos no MySQL com os dados deste exercício.
--- Confirme os IDs e os valores anteriores no MySQL antes de executar os blocos abaixo.
 
 START TRANSACTION;
 -- Cenário 6 — Auditoria e Atualização Cadastral/Operacional
@@ -144,4 +135,3 @@ DELETE FROM Adicional WHERE ID_adicional = 6 AND Nome = 'TESTE - Adicional'
 AND NOT EXISTS (SELECT 1 FROM Item_adicional WHERE ID_adicional = 6);
 
 COMMIT;
--- Execute os relatórios gerenciais no script-dql.sql após o saneamento.
