@@ -1,8 +1,6 @@
 SET NAMES utf8mb4;
 -- Açaíteria do Vini | DQL | MySQL 8.0.46
 USE acaiteria_vini_etapa2;
--- 3. Após o primeiro bloco DML, execute até antes da ETAPA 3. Confira os IDs.
--- 5. Após os cenários 6 e 7, execute a ETAPA 3.
 
 -- Conferência 1: quantidade de registros por tabela (mínimo de 5).
 SELECT 'Cliente' AS Tabela, COUNT(*) AS Registros FROM Cliente
