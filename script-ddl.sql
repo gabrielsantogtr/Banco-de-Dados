@@ -1,6 +1,5 @@
 SET NAMES utf8mb4;
 -- AÇAITERIA DO VINI | DDL 
--- 1. Use um esquema novo. Se já existir, pare para preservar a base anterior.
 CREATE DATABASE acaiteria_vini_etapa2 CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE acaiteria_vini_etapa2;
 
